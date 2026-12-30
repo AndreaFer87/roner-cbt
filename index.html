@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Roner CBT — Cucina Sottovuoto</title>
+
+  <!-- PWA & Mobile Fullscreen Meta Tags (iOS & Android) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Roner CBT" />
+  <meta name="theme-color" content="#C85A32" />
+  <meta name="description" content="Ricettario CBT, pianificatore Vasca Multipla 11L, timer persistenti e sincronizzazione rapida per cottura sottovuoto." />
+
+  <!-- Custom App Icon SVG (Favicon + Apple Touch Icon fallback) -->
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23C85A32'/%3E%3Crect x='28' y='28' width='456' height='456' rx='90' fill='none' stroke='%23FAF8F5' stroke-opacity='0.22' stroke-width='6'/%3E%3Cpath d='M256 96c-20 0-36 16-36 36v130.6a64 64 0 1 0 72 0V132c0-20-16-36-36-36z' fill='none' stroke='%23FAF8F5' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='314' r='32' fill='%23FAF8F5'/%3E%3Cline x1='256' y1='174' x2='256' y2='290' stroke='%23FAF8F5' stroke-width='16' stroke-linecap='round'/%3E%3Cpath d='M116 376c26-18 52-18 78 0s52 18 78 0 52-18 78 0 52 18 78 0' fill='none' stroke='%23FAF8F5' stroke-opacity='0.85' stroke-width='14' stroke-linecap='round'/%3E%3Ctext x='256' y='448' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='54' letter-spacing='8' fill='%23FAF8F5'%3ECBT%3C/text%3E%3C/svg%3E" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23C85A32'/%3E%3Cpath d='M256 96c-20 0-36 16-36 36v130.6a64 64 0 1 0 72 0V132c0-20-16-36-36-36z' fill='none' stroke='%23FAF8F5' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='314' r='32' fill='%23FAF8F5'/%3E%3Cline x1='256' y1='174' x2='256' y2='290' stroke='%23FAF8F5' stroke-width='16' stroke-linecap='round'/%3E%3Cpath d='M116 376c26-18 52-18 78 0s52 18 78 0 52-18 78 0 52 18 78 0' fill='none' stroke='%23FAF8F5' stroke-opacity='0.85' stroke-width='14' stroke-linecap='round'/%3E%3Ctext x='256' y='448' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='54' letter-spacing='8' fill='%23FAF8F5'%3ECBT%3C/text%3E%3C/svg%3E" />
+
+  <!-- Inline Web App Manifest -->
+  <link id="manifest-link" rel="manifest" href='data:application/manifest+json,{"name":"Roner CBT — Ricettario & Vasca","short_name":"Roner CBT","start_url":"./","display":"standalone","background_color":"#FAF8F5","theme_color":"#C85A32","orientation":"portrait-primary"}' />
+
+  <!-- Fonts with clean offline fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'Times New Roman', 'serif'],
+          },
+          colors: {
+            ivory: '#FAF8F5',
+            borderwarm: '#E7E2DA',
+            terracotta: '#C85A32',
+            terracottadark: '#A94724',
+            sage: '#2E5A4C',
+            ink: '#1F1B18',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      background-color: #FAF8F5;
+      color: #1F1B18;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(76px + var(--safe-bottom));
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+    }
+    .header-safe {
+      padding-top: max(10px, var(--safe-top));
+    }
+    .bottom-nav-safe {
+      padding-bottom: max(8px, var(--safe-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Thermal Slider */
+    input[type="range"].thermal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284C7 0%, #0EA5E9 22%, #D97706 52%, #C85A32 78%, #991B1B 100%);
+      outline: none;
+    }
+    input[type="range"].thermal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #1F1B18;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(31, 27, 24, 0.25);
+    }
+    .modal-pop {
+      animation: popIn 0.18s ease-out forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-terracotta/20">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E7E2DA] header-safe">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-terracotta text-ivory flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v11m0 0a3 3 0 100 6 3 3 0 000-6zm0-11a2 2 0 00-2 2v7.17A4.001 4.001 0 0012 20a4 4 0 002-7.464V5a2 2 0 00-2-2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-serif text-base sm:text-xl font-bold text-ink leading-tight truncate">Roner CBT</h1>
+            <p class="text-[11px] sm:text-xs text-stone-500 truncate">Cucina Sottovuoto · Vasca 11L</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center bg-[#EFECE6] p-1 rounded-xl gap-1" role="tablist">
+          <button onclick="switchTab('ricettario')" data-nav="ricettario" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <span>📖</span><span>Ricettario</span>
+          </button>
+          <button onclick="switchTab('vasca')" data-nav="vasca" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <span>📦</span><span>Vasca 11L</span>
+            <span class="badge-vasca hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-sage text-white">0</span>
+          </button>
+          <button onclick="switchTab('timer')" data-nav="timer" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <span>⏱️</span><span>Timer</span>
+            <span class="badge-timer hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta text-white animate-pulse">0</span>
+          </button>
+          <button onclick="switchTab('guida')" data-nav="guida" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <span>🌡️</span><span>Guida</span>
+          </button>
+        </nav>
+
+        <!-- Header Right Actions: Wake Lock + Sync + Add -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Wake Lock Toggle -->
+          <button id="btn-wakelock" onclick="toggleWakeLock()" title="Mantieni lo schermo acceso mentre cucini" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E7E2DA] bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition active:scale-95">
+            <span id="wakelock-dot" class="w-2 h-2 rounded-full bg-stone-300"></span>
+            <span class="hidden sm:inline" id="wakelock-text">Schermo</span>
+            <span class="sm:hidden">☀️</span>
+          </button>
+
+          <!-- Sync / Share Button -->
+          <button onclick="openSyncModal()" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-[#E7E2DA] bg-white hover:bg-stone-50 text-xs font-semibold text-ink transition active:scale-95">
+            <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            <span class="hidden sm:inline">Sincronizza</span>
+            <span id="badge-sync" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-sage text-white">0</span>
+          </button>
+
+          <!-- Add Custom Recipe -->
+          <button onclick="openRecipeFormModal()" class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracottadark text-white text-xs font-semibold shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Nuova</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- ==================== TAB 1: RICETTARIO ==================== -->
+    <section id="view-ricettario" class="space-y-4 sm:space-y-5">
+      <!-- Search & Filters -->
+      <div class="bg-white rounded-2xl border border-[#E7E2DA] p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div class="flex flex-col md:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="search-input" type="text" placeholder="Cerca piatto, taglio, aroma (es. salmone, polpo, rosmarino)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta transition" oninput="renderRecipes()" />
+          </div>
+          <div class="flex gap-2">
+            <select id="filter-duration" onchange="renderRecipes()" class="flex-1 md:w-44 px-3 py-2.5 rounded-xl border border-[#E7E2DA] bg-white text-xs sm:text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-terracotta/25">
+              <option value="tutte">Durata: Tutte</option>
+              <option value="veloce">Veloce (≤ 2h)</option>
+              <option value="media">Media (2–6h)</option>
+              <option value="lunga">Lunga (&gt; 6h)</option>
+            </select>
+            <button id="btn-only-favs" onclick="toggleOnlyFavs()" class="px-3.5 py-2.5 rounded-xl border border-[#E7E2DA] bg-white text-xs sm:text-sm font-semibold text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5 shrink-0">
+              <span id="only-favs-star">☆</span>
+              <span>Preferiti</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="category-pills">
+            <button onclick="setCategory('tutte')" data-cat="tutte" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border">Tutte</button>
+            <button onclick="setCategory('carne')" data-cat="carne" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border">🥩 Carne</button>
+            <button onclick="setCategory('pesce')" data-cat="pesce" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border">🐟 Pesce &amp; Molluschi</button>
+            <button onclick="setCategory('verdure')" data-cat="verdure" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border">🥕 Verdure</button>
+            <button onclick="setCategory('altro')" data-cat="altro" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border">🥚 Uova &amp; Dolci</button>
+          </div>
+          <span id="recipe-count" class="text-xs text-stone-500 font-semibold shrink-0">26 ricette</span>
+        </div>
+      </div>
+
+      <!-- Recipes Grid -->
+      <div id="recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: VASCA MULTIPLA 11L ==================== -->
+    <section id="view-vasca" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: 11L Rack & Compatibility Calculator -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-serif text-xl font-bold text-ink">Vasca KitchenBoss 11L</h2>
+                <p class="text-xs sm:text-sm text-stone-500">Griglia divisoria in acciaio (6 slot consigliati per circolazione ottimale)</p>
+              </div>
+              <button id="btn-clear-vasca" onclick="clearVasca()" class="hidden text-xs font-semibold text-stone-500 hover:text-terracotta px-2.5 py-1.5 rounded-lg hover:bg-terracotta/10 transition">Svuota</button>
+            </div>
+
+            <!-- Visual 6-Slot Rack Bar -->
+            <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#E7E2DA] space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-stone-600">Occupazione griglia acciaio</span>
+                <span id="slot-counter-text" class="text-sage">0 / 6 slot occupati</span>
+              </div>
+              <div id="slot-bars" class="grid grid-cols-6 gap-1.5"></div>
+              <p id="slot-warning" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5 font-medium">
+                ⚠️ Hai superato i 6 slot consigliati per la vasca da 11L: evita di sovrapporre le buste o ostruire l'elica del roner.
+              </p>
+            </div>
+
+            <!-- Selected Recipes List -->
+            <div id="vasca-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Compatibility Strategy Card -->
+          <div id="vasca-analysis" class="hidden bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-4"></div>
+        </div>
+
+        <!-- Right: Interactive Temperature Explorer -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-4 lg:sticky lg:top-24">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-ink">Cosa posso cuocere a questa T?</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Trova subito tutte le ricette compatibili entro ±1.5°C per sfruttare al massimo la vasca.</p>
+            </div>
+
+            <div class="bg-[#FAF8F5] rounded-xl p-4 border border-[#E7E2DA]">
+              <div class="flex items-baseline justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Temperatura Roner</span>
+                <span id="slider-temp-display" class="text-2xl font-bold text-terracotta">63.0°C</span>
+              </div>
+              <input id="temp-explorer-slider" type="range" min="44" max="88" value="63" step="0.5" class="w-full thermal-slider" oninput="renderTempExplorer()" />
+              <div class="flex justify-between text-[11px] text-stone-500 mt-2 font-medium">
+                <span>44°C Pesce</span>
+                <span>60°C Carni/Uova</span>
+                <span>85°C Verdure</span>
+              </div>
+            </div>
+
+            <div id="temp-explorer-results" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TIMER MULTIPLI PERSISTENTI ==================== -->
+    <section id="view-timer" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-ink">Timer Multipli Persistenti</h2>
+            <p class="text-xs sm:text-sm text-stone-500">Continuano a scorrere anche se chiudi o ricarichi l'app</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="playChime()" class="px-3 py-2 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] hover:bg-stone-100 text-xs font-semibold text-stone-700 transition">🔊 Test Suono</button>
+            <button id="btn-sound-toggle" onclick="toggleSound()" class="px-3 py-2 rounded-xl border border-[#E7E2DA] bg-white hover:bg-stone-50 text-xs font-semibold text-ink transition">🔔 Audio ON</button>
+          </div>
+        </div>
+
+        <!-- Add Manual Timer -->
+        <form onsubmit="handleAddCustomTimer(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 bg-[#FAF8F5] p-3.5 rounded-xl border border-[#E7E2DA]">
+          <div class="col-span-2 sm:col-span-5">
+            <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nome busta / piatto</label>
+            <input id="timer-name" type="text" required placeholder="Es. Costata manzo #1" class="w-full px-3 py-2 rounded-lg border border-[#E7E2DA] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/25" />
+          </div>
+          <div class="col-span-1 sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-stone-600 mb-1">Temp (°C)</label>
+            <input id="timer-temp" type="number" step="0.5" min="40" max="95" value="55" class="w-full px-3 py-2 rounded-lg border border-[#E7E2DA] bg-white text-sm" />
+          </div>
+          <div class="col-span-1 sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-stone-600 mb-1">Ore</label>
+            <input id="timer-hours" type="number" min="0" max="72" value="1" class="w-full px-3 py-2 rounded-lg border border-[#E7E2DA] bg-white text-sm" />
+          </div>
+          <div class="col-span-1 sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-stone-600 mb-1">Minuti</label>
+            <input id="timer-mins" type="number" min="0" max="59" value="30" class="w-full px-3 py-2 rounded-lg border border-[#E7E2DA] bg-white text-sm" />
+          </div>
+          <div class="col-span-1 sm:col-span-1 flex items-end">
+            <button type="submit" class="w-full py-2 px-3 rounded-lg bg-terracotta hover:bg-terracottadark text-white text-sm font-semibold transition active:scale-95">Avvia</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="timers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: GUIDA RAPIDA ==================== -->
+    <section id="view-guida" class="hidden space-y-5">
+      <!-- Thermal Map -->
+      <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-6 shadow-xs space-y-4">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-ink">Mappa Visiva delle Fasce Termiche</h2>
+          <p class="text-xs sm:text-sm text-stone-500">Riferimento rapido per abbinare più buste nella stessa vasca</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-sky-700 text-white text-xs font-bold">44–54°C</span>
+            <h3 class="text-sm font-bold text-ink">Pesce &amp; Molluschi</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">Tonno tataki (44°C), salmone mi-cuit/morbido (46–50°C), capesante (51°C), branzino/orata (54°C). Cotture brevi (25–45 min).</p>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-amber-700 text-white text-xs font-bold">52–60°C</span>
+            <h3 class="text-sm font-bold text-ink">Carni Tenere</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">Costata e filetto al sangue/media (52–58°C), carré d'agnello (55°C), petto d'anatra (56°C), gamberi (56°C).</p>
+          </div>
+          <div class="rounded-xl border border-orange-200 bg-orange-50/70 p-3.5 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-terracotta text-white text-xs font-bold">60–68°C</span>
+            <h3 class="text-sm font-bold text-ink">Pollame, Maiale &amp; Uova</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">Lonza (60°C), pollo succoso (60–64°C), coppa affettabile (63°C), uovo pochè perfetto (62.5–65.5°C), ribs (65°C).</p>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-rose-800 text-white text-xs font-bold">70–82°C</span>
+            <h3 class="text-sm font-bold text-ink">Collagene &amp; Cefalopodi</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">Guancia brasata (72–80°C), pulled pork/ribs (74°C), moscardini (80°C), polpo tenerissimo (82°C), crème brûlée (82°C).</p>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-sage text-white text-xs font-bold">82–88°C</span>
+            <h3 class="text-sm font-bold text-ink">Verdure &amp; Frutta</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">Asparagi, zucca, pere speziate (84°C), carote, patate, finocchi, carciofi, barbabietole (85°C). Pectina morbida, zero dispersione.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KitchenBoss 11L Specific Tips -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-2">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">📦 Griglia 6 Slot &amp; Rivestimento Isolante</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">Nella vasca <strong>KitchenBoss 11L</strong> posiziona sempre i sacchetti in verticale nella griglia d'acciaio lasciando spazio libero attorno all'elica del roner. Per cotture oltre le <strong>6 ore</strong> tieni sempre chiuso il coperchio sagomato e usa la fodera isolante per azzerare l'evaporazione.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-2">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">🛡️ Sottopentola sopra gli 80°C</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">Anche con il rivestimento isolante, nelle cotture ad alta temperatura (verdure a 85°C, polpo a 82°C, brasati lunghi) appoggia la vasca su un <strong>tagliere in legno o un sottopentola in silicone</strong> per proteggere il top della cucina (specialmente quarzo, legno o laminato).</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-2">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">🔥 Asciugatura &amp; Rosolatura Lampo</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">L'acqua in superficie impedisce la reazione di Maillard. Prima di passare carne o pesce in padella, <strong>tampona perfettamente con carta assorbente</strong>, usa una padella rovente (ghisa o acciaio) con un velo d'olio ad alto punto di fumo e rosola solo <strong>30–45 secondi per lato</strong>.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 shadow-xs space-y-2">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">🧊 Abbattimento in Acqua e Ghiaccio</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">Se cucini più buste per i giorni successivi, appena scade il timer immergi le buste ancora sigillate in una ciotola con <strong>50% acqua fredda e 50% ghiaccio</strong> per 25–40 minuti. Una volta fredde al cuore, si conservano in frigo (0–3°C) fino a <strong>5–7 giorni</strong> e si rigenerano in 15–20 minuti.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E7E2DA] bottom-nav-safe px-2 pt-1.5">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button onclick="switchTab('ricettario')" data-nav="ricettario" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-lg leading-none mb-0.5">📖</span>
+        <span>Ricettario</span>
+      </button>
+      <button onclick="switchTab('vasca')" data-nav="vasca" class="nav-btn-mob relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-lg leading-none mb-0.5">📦</span>
+        <span>Vasca 11L</span>
+        <span class="badge-vasca hidden absolute top-0.5 right-3 px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-sage text-white">0</span>
+      </button>
+      <button onclick="switchTab('timer')" data-nav="timer" class="nav-btn-mob relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-lg leading-none mb-0.5">⏱️</span>
+        <span>Timer</span>
+        <span class="badge-timer hidden absolute top-0.5 right-3 px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-terracotta text-white animate-pulse">0</span>
+      </button>
+      <button onclick="switchTab('guida')" data-nav="guida" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-lg leading-none mb-0.5">🌡️</span>
+        <span>Guida</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: DETTAGLIO RICETTA ==================== -->
+  <div id="recipe-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-ink/50 backdrop-blur-xs overflow-y-auto">
+    <div class="modal-pop bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#E7E2DA] overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <div class="p-4 sm:p-5 border-b border-[#E7E2DA] flex items-start justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+            <span id="modal-cat-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            <span id="modal-custom-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage/15 text-sage">Mia Ricetta</span>
+          </div>
+          <h2 id="modal-title" class="font-serif text-xl sm:text-2xl font-bold text-ink leading-snug"></h2>
+          <p id="modal-portion" class="text-xs text-stone-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('recipe-modal')" class="p-2 rounded-xl text-stone-400 hover:text-ink hover:bg-stone-100 transition shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Metrics -->
+        <div class="grid grid-cols-3 gap-2.5 bg-[#FAF8F5] p-3.5 rounded-xl border border-[#E7E2DA]">
+          <div class="text-center">
+            <div class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">Temperatura</div>
+            <div id="modal-temp" class="text-xl sm:text-2xl font-bold text-terracotta mt-0.5"></div>
+          </div>
+          <div class="text-center border-x border-[#E7E2DA]">
+            <div class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">Tempo</div>
+            <div id="modal-duration" class="text-base sm:text-lg font-bold text-ink mt-1"></div>
+          </div>
+          <div class="text-center">
+            <div class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">Slot Griglia</div>
+            <div id="modal-slots" class="text-base sm:text-lg font-bold text-sage mt-1"></div>
+          </div>
+        </div>
+
+        <!-- Doneness Selector -->
+        <div id="modal-options-box" class="hidden space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Seleziona grado / stile di cottura</div>
+          <div id="modal-options-btns" class="flex flex-wrap gap-2"></div>
+          <p id="modal-option-note" class="text-xs text-stone-700 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2"></p>
+        </div>
+
+        <!-- Seasoning & Finish -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">🌿 Condimento nel sacchetto</div>
+            <p id="modal-seasoning" class="text-sm text-ink leading-relaxed"></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">🔥 Finitura post-cottura</div>
+            <p id="modal-finish" class="text-sm text-ink leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Chef Notes -->
+        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-900 mb-1">💡 Note Chef</div>
+          <p id="modal-notes" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Custom Recipe Edit/Delete -->
+        <div id="modal-custom-actions" class="hidden flex items-center justify-end gap-2 pt-1">
+          <button id="btn-edit-custom" class="px-3 py-1.5 rounded-lg border border-[#E7E2DA] text-xs font-semibold text-stone-700 hover:bg-stone-50">✏️ Modifica</button>
+          <button id="btn-delete-custom" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-50">🗑️ Elimina</button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-3.5 sm:p-4 border-t border-[#E7E2DA] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="modal-fav-btn" class="px-3 py-2 rounded-xl border border-[#E7E2DA] bg-white text-xs sm:text-sm font-semibold text-ink hover:bg-stone-50 transition"></button>
+          <button id="modal-wa-btn" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs sm:text-sm font-semibold transition">WhatsApp</button>
+        </div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="modal-vasca-btn" class="px-3.5 py-2 rounded-xl border border-sage text-sage hover:bg-sage/10 text-xs sm:text-sm font-semibold transition">+ Vasca</button>
+          <button id="modal-timer-btn" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottadark text-white text-xs sm:text-sm font-semibold shadow-xs transition">⏱ Avvia Timer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AGGIUNGI / MODIFICA RICETTA ==================== -->
+  <div id="recipe-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-ink/50 backdrop-blur-xs overflow-y-auto">
+    <div class="modal-pop bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-[#E7E2DA] overflow-hidden my-auto">
+      <div class="p-4 sm:p-5 border-b border-[#E7E2DA] flex items-center justify-between">
+        <h2 id="form-modal-title" class="font-serif text-xl font-bold text-ink">Nuova Ricetta CBT</h2>
+        <button onclick="closeModal('recipe-form-modal')" class="p-2 rounded-xl text-stone-400 hover:text-ink hover:bg-stone-100">✕</button>
+      </div>
+      <form onsubmit="handleSaveCustomRecipe(event)" class="p-4 sm:p-5 space-y-3.5 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="edit-recipe-id" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Nome della ricetta *</label>
+          <input id="f-title" type="text" required placeholder="Es. Controfiletto al pepe verde" class="w-full px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/25" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Categoria *</label>
+            <select id="f-cat" class="w-full px-3 py-2 rounded-xl border border-[#E7E2DA] text-sm bg-white">
+              <option value="carne">Carne</option>
+              <option value="pesce">Pesce &amp; Molluschi</option>
+              <option value="verdure">Verdure</option>
+              <option value="altro">Uova &amp; Dolci</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Temperatura (°C) *</label>
+            <input id="f-temp" type="number" step="0.5" min="40" max="95" required value="58" class="w-full px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Ore</label>
+            <input id="f-hours" type="number" min="0" max="72" value="1" class="w-full px-3 py-2 rounded-xl border border-[#E7E2DA] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Minuti</label>
+            <input id="f-mins" type="number" min="0" max="59" value="30" class="w-full px-3 py-2 rounded-xl border border-[#E7E2DA] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Slot griglia</label>
+            <input id="f-slots" type="number" min="1" max="4" value="1" class="w-full px-3 py-2 rounded-xl border border-[#E7E2DA] text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Condimento nel sacchetto</label>
+          <input id="f-seasoning" type="text" placeholder="Es. Rosmarino, timo, 1 noce di burro, pepe nero" class="w-full px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Finitura post-cottura</label>
+          <input id="f-finish" type="text" placeholder="Es. Padella rovente 45s per lato" class="w-full px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Note chef</label>
+          <textarea id="f-notes" rows="2" placeholder="Consigli su spessore, riposo o servizio..." class="w-full px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('recipe-form-modal')" class="px-4 py-2 rounded-xl border border-[#E7E2DA] text-sm font-semibold text-stone-600 hover:bg-stone-50">Annulla</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracottadark text-white text-sm font-semibold shadow-xs">Salva Ricetta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SINCRONIZZA / CONDIVIDI ==================== -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-ink/50 backdrop-blur-xs overflow-y-auto">
+    <div class="modal-pop bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E7E2DA] overflow-hidden my-auto">
+      <div class="p-4 sm:p-5 border-b border-[#E7E2DA] flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-ink">Sincronizza con un altro telefono</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Zero account: invia tutto via link o WhatsApp</p>
+        </div>
+        <button onclick="closeModal('sync-modal')" class="p-2 rounded-xl text-stone-400 hover:text-ink hover:bg-stone-100">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#E7E2DA] space-y-2 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-stone-600">Ricette personalizzate:</span>
+            <strong id="sync-count-custom" class="text-ink">0</strong>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-stone-600">Preferiti salvati:</span>
+            <strong id="sync-count-favs" class="text-ink">0</strong>
+          </div>
+          <label class="flex items-center gap-2 pt-2 border-t border-[#E7E2DA] text-xs font-medium text-stone-700 cursor-pointer">
+            <input id="sync-include-vasca" type="checkbox" checked class="rounded text-sage focus:ring-sage" />
+            <span>Includi anche la composizione attuale della Vasca 11L (<span id="sync-count-vasca">0</span>)</span>
+          </label>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="shareSyncWhatsApp()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition flex items-center justify-center gap-2">
+            <span>💬</span><span>Invia tutto su WhatsApp</span>
+          </button>
+          <button onclick="copySyncLink()" class="w-full py-2.5 px-4 rounded-xl border border-ink text-ink hover:bg-stone-100 text-sm font-semibold transition flex items-center justify-center gap-2">
+            <span>🔗</span><span>Copia link di sincronizzazione</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-[#E7E2DA] flex items-center justify-between gap-2">
+          <button onclick="exportJsonBackup()" class="flex-1 py-2 px-3 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] hover:bg-stone-100 text-xs font-semibold text-stone-700 transition">⬇️ Esporta JSON</button>
+          <label class="flex-1 py-2 px-3 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] hover:bg-stone-100 text-xs font-semibold text-stone-700 transition text-center cursor-pointer">
+            ⬆️ Importa JSON
+            <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RICEZIONE SYNC / SINGOLA RICETTA ==================== -->
+  <div id="incoming-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-ink/55 backdrop-blur-xs overflow-y-auto">
+    <div class="modal-pop bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E7E2DA] overflow-hidden my-auto">
+      <div class="p-4 sm:p-5 border-b border-[#E7E2DA]">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-sage/15 text-sage text-xs font-bold mb-1.5">Dati ricevuti</span>
+        <h2 id="incoming-title" class="font-serif text-xl font-bold text-ink">Sincronizzazione ricevuta</h2>
+      </div>
+      <div id="incoming-body" class="p-4 sm:p-5 text-sm text-stone-700 space-y-3"></div>
+      <div id="incoming-actions" class="p-4 border-t border-[#E7E2DA] bg-[#FAF8F5] flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 hidden items-center justify-center md:justify-start gap-2 px-4 py-3 rounded-xl bg-ink text-white text-sm font-medium shadow-xl"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DATABASE 26 RICETTE CALIBRATE CBT
+    // =========================================================================
+    const BASE_RECIPES = [
+      // --- CARNE (9) ---
+      {
+        id: 'c1', category: 'carne', title: 'Costata / Tagliata di manzo',
+        temp: 55, durationMin: 120, portion: 'Spessore 3–4 cm (400–600 g)', slots: 1,
+        seasoning: '1 rametto rosmarino, 2 rametti timo, 15 g burro chiarificato o olio EVO, pepe nero (sala a fine cottura).',
+        finish: 'Asciuga bene con carta assorbente e rosola in padella rovente 45s per lato con una noce di burro.',
+        notes: 'Se ha l\'osso, proteggi eventuali punte con carta forno per non forare la busta. Il fondo nella busta filtrato e ridotto è squisito.',
+        options: [
+          { label: 'Al sangue (52°C · 1h45)', temp: 52, durationMin: 105, finish: 'Padella rovente 45s per lato.', note: 'Cuore rosso vivo e succosissimo, perfetto per tagli magri.' },
+          { label: 'Media-sangue (55°C · 2h)', temp: 55, durationMin: 120, finish: 'Padella rovente 45s per lato.', note: 'Equilibrio ideale: grasso leggermente ammorbidito e rosato uniforme.' },
+          { label: 'Media (58°C · 2h)', temp: 58, durationMin: 120, finish: 'Padella rovente 40s per lato.', note: 'Rosato tenue e struttura più compatta, sempre molto succosa.' }
+        ]
+      },
+      {
+        id: 'c2', category: 'carne', title: 'Filetto di manzo',
+        temp: 53, durationMin: 90, portion: 'Medaglioni 4–5 cm (200–250 g cad.)', slots: 1,
+        seasoning: '1 rametto timo, 15 g burro, pepe nero macinato fresco.',
+        finish: 'Asciuga bene e scotta 40s per lato in padella di ghisa rovente con burro e timo, poi sala con fior di sale.',
+        notes: 'Il taglio più tenero in assoluto: non superare le 3 ore per non renderlo troppo morbido.',
+        options: [
+          { label: 'Al sangue (53°C · 1h30)', temp: 53, durationMin: 90, finish: 'Padella rovente 40s per lato con burro.', note: 'Rosso rubino uniforme da bordo a bordo.' },
+          { label: 'Media-sangue (56°C · 1h30)', temp: 56, durationMin: 90, finish: 'Padella rovente 40s per lato con burro.', note: 'Rosato caldo e vellutato.' }
+        ]
+      },
+      {
+        id: 'c3', category: 'carne', title: 'Petto di pollo succoso',
+        temp: 64, durationMin: 90, portion: '2 petti (400 g circa)', slots: 1,
+        seasoning: 'Scorza di ½ limone bio, timo limonato, 2 cucchiai olio EVO, 4 g sale, pepe bianco.',
+        finish: 'Pronto così per insalate tiepide/fredde, oppure asciugato e scottato 30s per lato in padella rovente.',
+        notes: 'A 60–64°C il petto di pollo resta burroso e non stopposo. Ottimo per meal prep in più buste!',
+        options: [
+          { label: 'Tenerissimo (60°C · 2h)', temp: 60, durationMin: 120, finish: 'Scottatura lampo 30s o freddo.', note: 'Consistenza morbidissima e succosa (richiede 2h per pastorizzazione completa).' },
+          { label: 'Classico succoso (64°C · 1h30)', temp: 64, durationMin: 90, finish: 'Scottatura lampo 30s o pronto subito.', note: 'Fibra classica da pollo ma ancora incredibilmente umido.' }
+        ]
+      },
+      {
+        id: 'c4', category: 'carne', title: 'Coppa di maiale',
+        temp: 63, durationMin: 1080, portion: 'Pezzo intero 1–1.2 kg', slots: 2,
+        seasoning: '10 g sale, paprika affumicata, rosmarino, salvia, ½ cucchiaino aglio in polvere, 2 cucchiai olio EVO.',
+        finish: 'Asciuga bene e rosola in padella o in forno ventilato a 240°C per 8–10 min per la crosticina.',
+        notes: 'Usa il coperchio chiuso sulla vasca 11L e un sottopentola sotto la scatola per le lunghe cotture notturne.',
+        options: [
+          { label: 'Affettabile (63°C · 18h)', temp: 63, durationMin: 1080, finish: 'Padella rovente o forno 240°C per 8 min.', note: 'Si taglia a fette morbide, rosate e succosissime.' },
+          { label: 'Sfilacciata / Pulled (74°C · 20h)', temp: 74, durationMin: 1200, finish: 'Sfilaccia con 2 forchette + salsa BBQ.', note: 'Il collagene si scioglie del tutto: perfetta per panini.' }
+        ]
+      },
+      {
+        id: 'c5', category: 'carne', title: 'Guancia di manzo brasata',
+        temp: 72, durationMin: 1440, portion: '800 g guancia pulita', slots: 2,
+        seasoning: '150 ml vino rosso (prima bollito 5 min e raffreddato), carota, sedano, cipolla, alloro, ginepro, 8 g sale.',
+        finish: 'Filtra i succhi della busta, riducili in padella fino a glassa lucida e nappa la guancia.',
+        notes: 'Fai sempre bollire e raffreddare il vino prima del sottovuoto: l\'alcol crudo nella busta non evapora.',
+        options: [
+          { label: 'Fondente (72°C · 24h)', temp: 72, durationMin: 1440, finish: 'Riduzione del fondo in padella.', note: 'Consistenza burrosa che mantiene la forma al taglio.' },
+          { label: 'Brasato classico (80°C · 12h)', temp: 80, durationMin: 720, finish: 'Riduzione del fondo in padella.', note: 'Più rapida, consistenza da brasato tradizionale che si sfalda col cucchiaio.' }
+        ]
+      },
+      {
+        id: 'c6', category: 'carne', title: 'Costine di maiale (Ribs)',
+        temp: 65, durationMin: 1440, portion: '1 rack intero (1 kg)', slots: 2,
+        seasoning: '2 cucchiai rub BBQ (paprika, zucchero di canna, cumino, aglio in polvere), 10 g sale.',
+        finish: 'Spennella con salsa BBQ e passa sotto il grill a 230°C (o su griglia) per 8–10 minuti.',
+        notes: 'Rimuovi la membrana bianca sul retro delle ossa prima del rub. Se le ossa sono spigolose usa doppio sacchetto.',
+        options: [
+          { label: 'Al morso (65°C · 24h)', temp: 65, durationMin: 1440, finish: 'Glassa BBQ sotto grill 8–10 min.', note: 'Stile gara BBQ: carne succosa che resta sull\'osso ma si stacca pulita al morso.' },
+          { label: 'Tenerissime (74°C · 12h)', temp: 74, durationMin: 720, finish: 'Glassa BBQ sotto grill 8 min.', note: 'Fall-off-the-bone: si staccano completamente dall\'osso.' }
+        ]
+      },
+      {
+        id: 'c7', category: 'carne', title: 'Petto d\'anatra',
+        temp: 56, durationMin: 120, portion: '2 petti (350 g cad.)', slots: 1,
+        seasoning: 'Scorza d\'arancia bio (senza parte bianca), 1 rametto timo, sale e pepe nero.',
+        finish: 'Incidi la pelle prima, poi a fine cottura parti da padella FREDDA lato pelle per 4 min finché croccante; 20s lato carne.',
+        notes: 'Partire da padella fredda lato pelle scioglie il grasso sottocutaneo senza stracuocere il cuore rosato.'
+      },
+      {
+        id: 'c8', category: 'carne', title: 'Lonza di maiale morbida',
+        temp: 60, durationMin: 120, portion: '700–800 g pezzo intero', slots: 1,
+        seasoning: 'Salvia, rosmarino, 8 g sale fino, 2 cucchiai olio EVO, pepe nero.',
+        finish: 'Asciuga bene e rosola 1 minuto per lato in padella rovente con olio e una noce di burro.',
+        notes: 'Addio lonza asciutta: a 60°C resta rosata pallida e succosa. Ottima anche fredda il giorno dopo per maiale tonnato.'
+      },
+      {
+        id: 'c9', category: 'carne', title: 'Carré d\'agnello',
+        temp: 55, durationMin: 120, portion: '1 carré (500–600 g)', slots: 2,
+        seasoning: 'Rosmarino, timo, ½ cucchiaino aglio in polvere, 2 cucchiai olio EVO, pepe nero.',
+        finish: 'Asciuga e rosola in padella rovente 1 min lato grasso e 30s gli altri lati; opzionale crosta alle erbe.',
+        notes: 'Proteggi le punte delle ossa con carta forno o doppio sacchetto prima di mettere sottovuoto.'
+      },
+
+      // --- PESCE & MOLLUSCHI (7) ---
+      {
+        id: 'p1', category: 'pesce', title: 'Salmone',
+        temp: 50, durationMin: 40, portion: '2 tranci da 180 g', slots: 1,
+        seasoning: '2 cucchiai olio EVO, aneto fresco o scorza di limone, pepe rosa (sale in fiocchi al servizio).',
+        finish: 'Pronto così, oppure 30–40s solo lato pelle in padella antiaderente rovente.',
+        notes: 'Usa pesce abbattuto per cotture sotto i 55°C. Una salamoia rapida (10 min in acqua e 5% sale) evita la fuoriuscita di albumina bianca.',
+        options: [
+          { label: 'Mi-cuit (46°C · 35m)', temp: 46, durationMin: 35, finish: 'Pronto così con sale in fiocchi.', note: 'Traslucido e fondente come burro.' },
+          { label: 'Morbido (50°C · 40m)', temp: 50, durationMin: 40, finish: 'Pronto così o pelle croccante 35s.', note: 'Il punto più amato: si sfalda dolcemente, succosissimo.' },
+          { label: 'Compatto (54°C · 45m)', temp: 54, durationMin: 45, finish: 'Pronto così o pelle croccante 35s.', note: 'Più vicino al salmone tradizionale ma senza mai asciugarsi.' }
+        ]
+      },
+      {
+        id: 'p2', category: 'pesce', title: 'Filetto di branzino o orata',
+        temp: 54, durationMin: 35, portion: '2 filetti (150–180 g cad.)', slots: 1,
+        seasoning: '2 cucchiai olio EVO, timo, scorza d\'arancia e limone, pepe bianco.',
+        finish: 'Estrai delicatamente con una spatola, sala con fior di sale oppure rendi croccante solo la pelle 30s in padella.',
+        notes: 'Disponi i filetti affiancati in un unico strato senza sovrapporli.'
+      },
+      {
+        id: 'p3', category: 'pesce', title: 'Tonno tataki / al cuore',
+        temp: 44, durationMin: 30, portion: 'Lingotto 300 g (3–4 cm)', slots: 1,
+        seasoning: '2 cucchiai salsa di soia, 1 cucchiaino olio di sesamo, poco zenzero grattugiato.',
+        finish: 'Asciuga, passa nei semi di sesamo e scotta 15–20s per lato in padella rovente, poi affetta sottile.',
+        notes: 'Utilizza solo tonno rosso abbattuto. Passa la busta 5 min in acqua fredda prima di scottarlo per mantenere il cuore perfetto.'
+      },
+      {
+        id: 'p4', category: 'pesce', title: 'Polpo tenerissimo',
+        temp: 82, durationMin: 270, portion: '1 polpo da 1–1.2 kg', slots: 2,
+        seasoning: '1 foglia alloro, 2 cucchiai olio EVO, scorza di ½ limone, pepe in grani (NON aggiungere sale).',
+        finish: 'Fai intiepidire in busta per fissare la pelle, poi griglia i tentacoli 2 min a fuoco vivo oppure servi in insalata.',
+        notes: 'La gelatina nella busta è preziosissima per risotti, patate o maionese di polpo.'
+      },
+      {
+        id: 'p5', category: 'pesce', title: 'Moscardini',
+        temp: 80, durationMin: 180, portion: '600 g puliti', slots: 1,
+        seasoning: '250 g pomodorini datterini, olive taggiasche, capperi, olio EVO, peperoncino.',
+        finish: 'Versa tutto il contenuto della busta in padella, fai restringere il sugo 3 min a fuoco vivo e aggiungi prezzemolo.',
+        notes: 'Compatibili in vasca con il polpo (a 81°C) inserendo i moscardini 1h30 dopo.'
+      },
+      {
+        id: 'p6', category: 'pesce', title: 'Gamberi / Mazzancolle',
+        temp: 56, durationMin: 25, portion: '400 g sgusciati', slots: 1,
+        seasoning: '2 cucchiai olio EVO, scorza di lime, ½ cucchiaino sale, un pizzico di bicarbonato (rende croccanti).',
+        finish: 'Pronti subito su pasta/risotti o scottati 20s in padella rovente con burro.',
+        notes: 'A 56°C restano sodi, dolci e succosi, impossibili da rendere gommosi.'
+      },
+      {
+        id: 'p7', category: 'pesce', title: 'Capesante',
+        temp: 51, durationMin: 30, portion: '8 noci pulite', slots: 1,
+        seasoning: '25 g burro chiarificato, 1 rametto timo, scorza di lime.',
+        finish: 'Asciuga perfettamente e rosola 25–30s solo su un lato in padella rovente con burro fino a doratura.',
+        notes: 'Disponile in un solo strato nella busta e sigilla con vuoto delicato.'
+      },
+
+      // --- VERDURE (7) ---
+      {
+        id: 'v1', category: 'verdure', title: 'Asparagi',
+        temp: 84, durationMin: 25, portion: '400 g verdi puliti', slots: 1,
+        seasoning: '20 g burro (o olio EVO), 1 pizzico sale, 1 pizzico zucchero, scorza di limone.',
+        finish: 'Pronti subito con il loro burro fuso, Parmigiano o uovo pochè CBT.',
+        notes: 'Colore verde brillante e croccantezza calibrata. Se molto sottili bastano 18–20 minuti.'
+      },
+      {
+        id: 'v2', category: 'verdure', title: 'Carote glassate al burro',
+        temp: 85, durationMin: 60, portion: '500 g a bastoncini o baby', slots: 1,
+        seasoning: '30 g burro, 1 cucchiaio miele, 2 rametti timo, 4 g sale.',
+        finish: 'Versa carote e liquido in padella a fuoco vivo 2–3 min finché si forma una glassa lucida.',
+        notes: 'Sapore dieci volte più intenso rispetto alla bollitura. Perfette nella stessa vasca con patate e finocchi.'
+      },
+      {
+        id: 'v3', category: 'verdure', title: 'Patate al rosmarino',
+        temp: 85, durationMin: 75, portion: '600 g novelle o a cubetti', slots: 1,
+        seasoning: '3 cucchiai olio EVO, 2 rametti rosmarino, 6 g sale, pepe nero.',
+        finish: 'Pronte fondenti, oppure saltate 3–4 min in padella rovente per una crosticina dorata.',
+        notes: 'Tagliale in pezzi uniformi (2–3 cm) e disponile in uno strato piatto nella busta.'
+      },
+      {
+        id: 'v4', category: 'verdure', title: 'Finocchi fondenti',
+        temp: 85, durationMin: 75, portion: '2 finocchi a spicchi', slots: 1,
+        seasoning: 'Succo e scorza di ½ arancia, 2 cucchiai olio EVO, barbetta del finocchio, sale e pepe.',
+        finish: 'Rosola 2 min in padella per caramellare gli zuccheri o gratina brevemente al forno.',
+        notes: 'Mantieni un po\' di torsolo sugli spicchi per non farli sfaldare.'
+      },
+      {
+        id: 'v5', category: 'verdure', title: 'Carciofi',
+        temp: 85, durationMin: 60, portion: '4 carciofi puliti a quarti', slots: 1,
+        seasoning: '3 cucchiai olio EVO, 6 foglie menta fresca, succo di ½ limone, sale e pepe.',
+        finish: 'Pronti così con scaglie di pecorino o saltati 2 min in padella con il loro fondo.',
+        notes: 'Sottovuoto non ossidano e restano chiarissimi e profumati.'
+      },
+      {
+        id: 'v6', category: 'verdure', title: 'Zucca a cubetti',
+        temp: 84, durationMin: 45, portion: '500 g cubetti 2–3 cm', slots: 1,
+        seasoning: '2 cucchiai olio EVO, salvia, rosmarino, pizzico di noce moscata, sale e pepe.',
+        finish: 'Pronta così, frullata per una vellutata ultra-densa, oppure passata 3 min in padella.',
+        notes: 'Non assorbe acqua: perfetta per ripieni di tortelli o gnocchi di zucca!'
+      },
+      {
+        id: 'v7', category: 'verdure', title: 'Barbabietole',
+        temp: 85, durationMin: 120, portion: '4 barbabietole medie', slots: 1,
+        seasoning: '2 cucchiai olio EVO, 1 cucchiaio aceto balsamico o di mele, timo, sale.',
+        finish: 'Sbucciale da tiepide (la pelle viene via con le dita), affetta e servi con formaggio di capra o noci.',
+        notes: 'Nessuna pentola sporca di rosso e dolcezza naturale concentrata.'
+      },
+
+      // --- UOVA & DOLCI (3) ---
+      {
+        id: 'a1', category: 'altro', title: 'Uovo pochè perfetto',
+        temp: 64, durationMin: 45, portion: 'Uova intere col guscio (calibro M/L)', slots: 1,
+        seasoning: 'Nessun sacchetto! Cuociono direttamente nel guscio; aggiungi fior di sale e pepe al servizio.',
+        finish: 'Rompi delicatamente su un cucchiaio forato per scolare l\'albume più liquido e adagia sul piatto.',
+        notes: 'Perfetto da cuocere in vasca insieme al petto di pollo (64°C) o alla coppa affettabile (63°C).',
+        options: [
+          { label: 'Morbido (62.5°C · 50m)', temp: 62.5, durationMin: 50, finish: 'Rompi con cura e servi subito.', note: 'Albume molto morbido e tuorlo completamente liquido.' },
+          { label: 'Cremoso (64°C · 45m)', temp: 64, durationMin: 45, finish: 'Rompi con cura e servi subito.', note: 'Il classico perfetto: albume setoso e tuorlo cremoso.' },
+          { label: 'Sodo cremoso (65.5°C · 45m)', temp: 65.5, durationMin: 45, finish: 'Rompi con cura e servi subito.', note: 'Albume ben rappreso e tuorlo denso spalmabile.' }
+        ]
+      },
+      {
+        id: 'a2', category: 'altro', title: 'Crème brûlée in vasetto',
+        temp: 82, durationMin: 60, portion: '4–5 vasetti ermetici da 125 ml', slots: 2,
+        seasoning: '500 ml panna fresca, 5 tuorli, 75 g zucchero, 1 bacca vaniglia (chiudi i tappi a sfioro con due dita).',
+        finish: 'Raffredda in frigo almeno 4 ore, cospargi di zucchero di canna e caramella col cannello.',
+        notes: 'Cottura vellutata senza bolle e zero rischio che la crema impazzisca.'
+      },
+      {
+        id: 'a3', category: 'altro', title: 'Pere speziate al vino o vaniglia',
+        temp: 84, durationMin: 60, portion: '4 pere sode (Kaiser / Abate)', slots: 1,
+        seasoning: '250 ml vino rosso (bollito 5 min e freddo) oppure sciroppo acqua/zucchero + vaniglia, cannella, anice stellato.',
+        finish: 'Servi tiepide o fredde con lo sciroppo ridotto e gelato alla vaniglia o mascarpone.',
+        notes: 'Il sottovuoto fa penetrare gli aromi e il colore fino al cuore della pera.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATO & LOCALSTORAGE
+    // =========================================================================
+    let customRecipes = JSON.parse(localStorage.getItem('rcbt_custom_recipes') || '[]');
+    let favorites = JSON.parse(localStorage.getItem('rcbt_favorites') || '[]');
+    let vascaIds = JSON.parse(localStorage.getItem('rcbt_vasca') || '[]');
+    let timers = JSON.parse(localStorage.getItem('rcbt_timers') || '[]');
+    let targetTimeStr = localStorage.getItem('rcbt_target_time') || '20:00';
+
+    let currentTab = 'ricettario';
+    let activeCategory = 'tutte';
+    let onlyFavs = false;
+    let soundEnabled = true;
+    let wakeLockSentinel = null;
+    let activeModalRecipe = null;
+    let activeModalOptionIdx = 0;
+
+    function getAllRecipes() {
+      return [...customRecipes, ...BASE_RECIPES];
+    }
+
+    function saveState() {
+      localStorage.setItem('rcbt_custom_recipes', JSON.stringify(customRecipes));
+      localStorage.setItem('rcbt_favorites', JSON.stringify(favorites));
+      localStorage.setItem('rcbt_vasca', JSON.stringify(vascaIds));
+      localStorage.setItem('rcbt_timers', JSON.stringify(timers));
+      localStorage.setItem('rcbt_target_time', targetTimeStr);
+      updateBadges();
+    }
+
+    function getThermalBadgeClass(temp) {
+      if (temp < 55) return 'bg-sky-50 text-sky-800 border border-sky-200';
+      if (temp <= 68) return 'bg-amber-50 text-amber-900 border border-amber-200';
+      return 'bg-red-50 text-red-900 border border-red-200';
+    }
+
+    const CAT_INFO = {
+      carne: { label: 'Carne', emoji: '🥩', badge: 'bg-rose-50 text-rose-900 border border-rose-200' },
+      pesce: { label: 'Pesce & Molluschi', emoji: '🐟', badge: 'bg-sky-50 text-sky-900 border border-sky-200' },
+      verdure: { label: 'Verdure', emoji: '🥕', badge: 'bg-emerald-50 text-emerald-900 border border-emerald-200' },
+      altro: { label: 'Uova & Dolci', emoji: '🥚', badge: 'bg-amber-50 text-amber-900 border border-amber-200' }
+    };
+
+    function formatMinutes(m) {
+      const h = Math.floor(m / 60);
+      const min = m % 60;
+      if (h === 0) return `${min} min`;
+      if (min === 0) return `${h}h`;
+      return `${h}h ${min}m`;
+    }
+
+    function formatTemp(t) {
+      return Number.isInteger(t) ? `${t}°C` : `${t.toFixed(1)}°C`;
+    }
+
+    // =========================================================================
+    // 3. PWA ICON PNG GENERATOR (iOS compatibility) & WAKE LOCK
+    // =========================================================================
+    function generateAppleTouchIconPNG() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#C85A32';
+        ctx.fillRect(0, 0, 180, 180);
+        // Subtle inner border
+        ctx.strokeStyle = 'rgba(250,248,245,0.25)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(10, 10, 160, 160);
+        // Thermometer
+        ctx.strokeStyle = '#FAF8F5';
+        ctx.fillStyle = '#FAF8F5';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(90, 34);
+        ctx.lineTo(90, 102);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(90, 106, 15, 0, Math.PI * 2);
+        ctx.fill();
+        // Text CBT
+        ctx.font = 'bold 26px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CBT', 90, 156);
+        const pngUrl = canvas.toDataURL('image/png');
+        document.getElementById('apple-icon-link').href = pngUrl;
+      } catch (e) {}
+    }
+
+    async function toggleWakeLock() {
+      const dot = document.getElementById('wakelock-dot');
+      const txt = document.getElementById('wakelock-text');
+      if (!('wakeLock' in navigator)) {
+        showToast('Il tuo browser non supporta il blocco schermo automatico');
+        return;
+      }
+      if (wakeLockSentinel) {
+        try { await wakeLockSentinel.release(); } catch (e) {}
+        wakeLockSentinel = null;
+        dot.className = 'w-2 h-2 rounded-full bg-stone-300';
+        txt.textContent = 'Schermo';
+        showToast('Blocco schermo disattivato');
+      } else {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          dot.className = 'w-2 h-2 rounded-full bg-sage animate-pulse';
+          txt.textContent = 'Acceso';
+          showToast('☀️ Schermo sempre acceso attivo');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+            dot.className = 'w-2 h-2 rounded-full bg-stone-300';
+            txt.textContent = 'Schermo';
+          });
+        } catch (err) {
+          showToast('Impossibile attivare schermo acceso (batteria scarica o blocco OS)');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGAZIONE, BADGES & TOAST
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['ricettario', 'vasca', 'timer', 'guida'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 bg-white text-ink shadow-xs'
+          : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5 text-stone-600 hover:text-ink';
+      });
+      document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn-mob relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold text-terracotta bg-terracotta/10 transition'
+          : 'nav-btn-mob relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-stone-500 transition';
+      });
+      if (tab === 'vasca') {
+        renderVasca();
+        renderTempExplorer();
+      } else if (tab === 'timer') {
+        renderTimers();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateBadges() {
+      document.querySelectorAll('.badge-vasca').forEach(el => {
+        el.textContent = vascaIds.length;
+        el.classList.toggle('hidden', vascaIds.length === 0);
+      });
+      const activeTimers = timers.filter(t => t.running && !t.finished).length;
+      document.querySelectorAll('.badge-timer').forEach(el => {
+        el.textContent = activeTimers;
+        el.classList.toggle('hidden', activeTimers === 0);
+      });
+      const syncTotal = customRecipes.length + favorites.length;
+      const bSync = document.getElementById('badge-sync');
+      bSync.textContent = syncTotal;
+      bSync.classList.toggle('hidden', syncTotal === 0);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2800);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 5. RICETTARIO CBT
+    // =========================================================================
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const sel = btn.dataset.cat === cat;
+        btn.className = sel
+          ? 'cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border bg-ink text-white border-ink shadow-xs'
+          : 'cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition border bg-white text-stone-600 border-[#E7E2DA] hover:border-stone-400';
+      });
+      renderRecipes();
+    }
+
+    function toggleOnlyFavs() {
+      onlyFavs = !onlyFavs;
+      const btn = document.getElementById('btn-only-favs');
+      document.getElementById('only-favs-star').textContent = onlyFavs ? '★' : '☆';
+      btn.className = onlyFavs
+        ? 'px-3.5 py-2.5 rounded-xl border border-amber-400 bg-amber-50 text-xs sm:text-sm font-bold text-amber-900 transition flex items-center gap-1.5 shrink-0'
+        : 'px-3.5 py-2.5 rounded-xl border border-[#E7E2DA] bg-white text-xs sm:text-sm font-semibold text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5 shrink-0';
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const dur = document.getElementById('filter-duration').value;
+
+      const list = getAllRecipes().filter(r => {
+        if (activeCategory !== 'tutte' && r.category !== activeCategory) return false;
+        if (onlyFavs && !favorites.includes(r.id)) return false;
+        if (dur === 'veloce' && r.durationMin > 120) return false;
+        if (dur === 'media' && (r.durationMin <= 120 || r.durationMin > 360)) return false;
+        if (dur === 'lunga' && r.durationMin <= 360) return false;
+        if (q) {
+          const hay = `${r.title} ${r.seasoning} ${r.finish} ${r.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('recipe-count').textContent = `${list.length} ${list.length === 1 ? 'ricetta' : 'ricette'}`;
+      const grid = document.getElementById('recipes-grid');
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-[#E7E2DA] p-10 text-center space-y-2">
+            <div class="text-3xl">🍳</div>
+            <p class="font-semibold text-ink">Nessuna ricetta trovata</p>
+            <p class="text-xs text-stone-500">Prova a modificare i filtri o la ricerca.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(r => {
+        const meta = CAT_INFO[r.category] || CAT_INFO.altro;
+        const isFav = favorites.includes(r.id);
+        const inVasca = vascaIds.includes(r.id);
+        const tBadge = getThermalBadgeClass(r.temp);
+        const isCustom = r.id.startsWith('usr_');
+
+        return `
+          <article onclick="openRecipeModal('${r.id}')" class="bg-white rounded-2xl border border-[#E7E2DA] hover:border-terracotta/50 p-4 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-3.5">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${meta.badge}">${meta.emoji} ${meta.label}</span>
+                  ${isCustom ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage/15 text-sage">Mia Ricetta</span>' : ''}
+                </div>
+                <button onclick="event.stopPropagation(); toggleFavorite('${r.id}')" class="p-1.5 -mt-1 -mr-1 rounded-lg hover:bg-stone-100 text-lg leading-none ${isFav ? 'text-amber-500' : 'text-stone-300'}" title="Preferito">
+                  ${isFav ? '★' : '☆'}
+                </button>
+              </div>
+
+              <div>
+                <h3 class="font-serif text-lg font-bold text-ink leading-snug">${r.title}</h3>
+                <p class="text-xs text-stone-500 mt-0.5 line-clamp-1">${r.finish}</p>
+              </div>
+
+              <div class="flex items-center gap-2 pt-0.5">
+                <span class="px-2.5 py-1 rounded-lg text-sm font-bold ${tBadge}">${formatTemp(r.temp)}</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#FAF8F5] border border-[#E7E2DA] text-stone-700">⏱ ${formatMinutes(r.durationMin)}</span>
+                <span class="ml-auto text-[11px] font-medium text-stone-400">${r.slots || 1} slot</span>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="pt-3 border-t border-[#E7E2DA]/70 grid grid-cols-3 gap-1.5">
+              <button onclick="event.stopPropagation(); toggleVasca('${r.id}')" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition ${inVasca ? 'bg-sage text-white' : 'bg-[#FAF8F5] hover:bg-sage/10 text-sage border border-sage/30'}">
+                ${inVasca ? '✓ Vasca' : '+ Vasca'}
+              </button>
+              <button onclick="event.stopPropagation(); startTimerFromRecipe('${r.id}')" class="py-1.5 px-2 rounded-xl text-xs font-semibold bg-terracotta/10 hover:bg-terracotta hover:text-white text-terracotta transition">
+                ⏱ Timer
+              </button>
+              <button onclick="event.stopPropagation(); shareRecipeWhatsApp('${r.id}')" class="py-1.5 px-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-200 transition">
+                Condividi
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+        showToast('Rimossa dai preferiti');
+      } else {
+        favorites.push(id);
+        showToast('Aggiunta ai preferiti ★');
+      }
+      saveState();
+      renderRecipes();
+      if (activeModalRecipe && activeModalRecipe.id === id) updateModalFavBtn();
+    }
+
+    function toggleVasca(id) {
+      if (vascaIds.includes(id)) {
+        vascaIds = vascaIds.filter(v => v !== id);
+        showToast('Rimossa dalla Vasca 11L');
+      } else {
+        vascaIds.push(id);
+        showToast('Aggiunta alla Vasca 11L');
+      }
+      saveState();
+      renderRecipes();
+      if (currentTab === 'vasca') {
+        renderVasca();
+        renderTempExplorer();
+      }
+      if (activeModalRecipe && activeModalRecipe.id === id) updateModalVascaBtn();
+    }
+
+    // =========================================================================
+    // 6. MODALE DETTAGLIO RICETTA
+    // =========================================================================
+    function openRecipeModal(id) {
+      const r = getAllRecipes().find(item => item.id === id);
+      if (!r) return;
+      activeModalRecipe = r;
+      activeModalOptionIdx = r.options ? Math.max(0, r.options.findIndex(o => o.temp === r.temp)) : 0;
+
+      const meta = CAT_INFO[r.category] || CAT_INFO.altro;
+      const badge = document.getElementById('modal-cat-badge');
+      badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.badge}`;
+      badge.textContent = `${meta.emoji} ${meta.label}`;
+
+      const isCustom = r.id.startsWith('usr_');
+      document.getElementById('modal-custom-badge').classList.toggle('hidden', !isCustom);
+      document.getElementById('modal-custom-actions').classList.toggle('hidden', !isCustom);
+
+      document.getElementById('modal-title').textContent = r.title;
+      document.getElementById('modal-portion').textContent = r.portion || 'Porzione standard';
+      document.getElementById('modal-slots').textContent = `${r.slots || 1} / 6`;
+      document.getElementById('modal-seasoning').textContent = r.seasoning || 'Sale, pepe ed erbe a piacere.';
+      document.getElementById('modal-notes').textContent = r.notes || 'Nessuna nota aggiuntiva.';
+
+      const optBox = document.getElementById('modal-options-box');
+      if (r.options && r.options.length > 0) {
+        optBox.classList.remove('hidden');
+        renderModalOptions();
+      } else {
+        optBox.classList.add('hidden');
+        document.getElementById('modal-temp').textContent = formatTemp(r.temp);
+        document.getElementById('modal-duration').textContent = formatMinutes(r.durationMin);
+        document.getElementById('modal-finish').textContent = r.finish;
+      }
+
+      updateModalFavBtn();
+      updateModalVascaBtn();
+
+      document.getElementById('modal-fav-btn').onclick = () => toggleFavorite(r.id);
+      document.getElementById('modal-vasca-btn').onclick = () => toggleVasca(r.id);
+      document.getElementById('modal-wa-btn').onclick = () => shareRecipeWhatsApp(r.id);
+      document.getElementById('modal-timer-btn').onclick = () => {
+        const temp = r.options ? r.options[activeModalOptionIdx].temp : r.temp;
+        const mins = r.options ? r.options[activeModalOptionIdx].durationMin : r.durationMin;
+        createTimer(r.title, temp, mins * 60);
+        closeModal('recipe-modal');
+        switchTab('timer');
+      };
+
+      if (isCustom) {
+        document.getElementById('btn-edit-custom').onclick = () => {
+          closeModal('recipe-modal');
+          openRecipeFormModal(r);
+        };
+        document.getElementById('btn-delete-custom').onclick = () => deleteCustomRecipe(r.id);
+      }
+
+      const m = document.getElementById('recipe-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function renderModalOptions() {
+      const r = activeModalRecipe;
+      document.getElementById('modal-options-btns').innerHTML = r.options.map((opt, idx) => `
+        <button onclick="selectModalOption(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${idx === activeModalOptionIdx ? 'bg-terracotta text-white border-terracotta' : 'bg-white text-stone-700 border-[#E7E2DA] hover:border-terracotta'}">
+          ${opt.label}
+        </button>
+      `).join('');
+      const sel = r.options[activeModalOptionIdx];
+      document.getElementById('modal-temp').textContent = formatTemp(sel.temp);
+      document.getElementById('modal-duration').textContent = formatMinutes(sel.durationMin);
+      document.getElementById('modal-finish').textContent = sel.finish || r.finish;
+      document.getElementById('modal-option-note').textContent = sel.note;
+    }
+
+    function selectModalOption(idx) {
+      activeModalOptionIdx = idx;
+      renderModalOptions();
+    }
+
+    function updateModalFavBtn() {
+      const isFav = favorites.includes(activeModalRecipe.id);
+      document.getElementById('modal-fav-btn').innerHTML = isFav ? '<span class="text-amber-500">★</span> Preferito' : '☆ Preferito';
+    }
+
+    function updateModalVascaBtn() {
+      const inVasca = vascaIds.includes(activeModalRecipe.id);
+      document.getElementById('modal-vasca-btn').textContent = inVasca ? '✓ In Vasca' : '+ Vasca';
+    }
+
+    // =========================================================================
+    // 7. VASCA MULTIPLA 11L (6 SLOT + ORA TARGET + STRATEGIA A FASI)
+    // =========================================================================
+    function clearVasca() {
+      vascaIds = [];
+      saveState();
+      renderVasca();
+      renderTempExplorer();
+      renderRecipes();
+      showToast('Vasca 11L svuotata');
+    }
+
+    function subtractMinutesFromTime(timeStr, minsToSub) {
+      const [hh, mm] = (timeStr || '20:00').split(':').map(Number);
+      let total = hh * 60 + mm - minsToSub;
+      let daysBefore = 0;
+      while (total < 0) {
+        total += 1440;
+        daysBefore += 1;
+      }
+      const nh = Math.floor(total / 60) % 24;
+      const nm = total % 60;
+      const formatted = `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`;
+      return daysBefore > 0 ? `${formatted} (-${daysBefore}g)` : formatted;
+    }
+
+    function updateTargetTime(val) {
+      targetTimeStr = val || '20:00';
+      saveState();
+      renderVasca();
+    }
+
+    function renderVasca() {
+      const all = getAllRecipes();
+      const selected = vascaIds.map(id => all.find(r => r.id === id)).filter(Boolean);
+      const totalSlots = selected.reduce((acc, r) => acc + (r.slots || 1), 0);
+
+      // Visual 6-slot bar
+      const slotText = document.getElementById('slot-counter-text');
+      slotText.textContent = `${totalSlots} / 6 slot occupati`;
+      slotText.className = totalSlots > 6 ? 'text-red-700 font-bold' : 'text-sage font-bold';
+      document.getElementById('slot-warning').classList.toggle('hidden', totalSlots <= 6);
+
+      document.getElementById('slot-bars').innerHTML = Array.from({ length: 6 }, (_, i) => {
+        const filled = i < totalSlots;
+        const color = filled ? (totalSlots > 6 ? 'bg-red-500' : 'bg-sage') : 'bg-[#E7E2DA]';
+        return `<div class="h-2.5 rounded-full transition-all ${color}"></div>`;
+      }).join('');
+
+      const listEl = document.getElementById('vasca-list');
+      const analysisEl = document.getElementById('vasca-analysis');
+      document.getElementById('btn-clear-vasca').classList.toggle('hidden', selected.length === 0);
+
+      if (selected.length === 0) {
+        analysisEl.classList.add('hidden');
+        listEl.innerHTML = `
+          <div class="text-center py-7 px-4 rounded-xl border border-dashed border-[#D6CFC5] bg-[#FAF8F5] space-y-1.5">
+            <div class="text-2xl">📦</div>
+            <p class="text-sm font-bold text-ink">Nessuna busta nella vasca</p>
+            <p class="text-xs text-stone-500">Aggiungi 2 o più piatti dal Ricettario o usa lo slider qui a fianco per pianificare la cottura multipla.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = selected.map(r => {
+        const meta = CAT_INFO[r.category] || CAT_INFO.altro;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5]">
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-ink truncate">${meta.emoji} ${r.title}</div>
+              <div class="text-xs text-stone-500 flex items-center gap-2.5 mt-0.5">
+                <strong class="text-terracotta">${formatTemp(r.temp)}</strong>
+                <span>⏱ ${formatMinutes(r.durationMin)}</span>
+                <span>• ${r.slots || 1} slot</span>
+              </div>
+            </div>
+            <button onclick="toggleVasca('${r.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-red-700 hover:bg-red-50 transition">✕</button>
+          </div>`;
+      }).join('');
+
+      if (selected.length === 1) {
+        analysisEl.classList.remove('hidden');
+        analysisEl.innerHTML = `<p class="text-xs sm:text-sm text-stone-600">💡 Aggiungi almeno un'altra ricetta per calcolare compatibilità termica e timeline di inserimento.</p>`;
+        return;
+      }
+
+      const temps = selected.map(r => r.temp);
+      const minT = Math.min(...temps);
+      const maxT = Math.max(...temps);
+      const spread = +(maxT - minT).toFixed(1);
+      analysisEl.classList.remove('hidden');
+
+      if (spread <= 1.5) {
+        const avgTemp = Math.round(((minT + maxT) / 2) * 2) / 2;
+        const sortedByTime = [...selected].sort((a, b) => b.durationMin - a.durationMin);
+
+        const timelineHtml = sortedByTime.map((r, i) => {
+          const insertTime = subtractMinutesFromTime(targetTimeStr, r.durationMin);
+          return `
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA]">
+              <div class="px-2.5 py-1 rounded-lg bg-sage text-white text-xs font-bold shrink-0 text-center min-w-[76px]">${insertTime}</div>
+              <div class="text-xs sm:text-sm text-stone-700">
+                Inserisci <strong class="text-ink">${r.title}</strong> <span class="text-stone-500">(${formatMinutes(r.durationMin)})</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        analysisEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-sage/15 text-sage text-xs font-bold">✅ Cottura simultanea compatibile! (±${spread}°C)</span>
+            <span class="px-3 py-1 rounded-xl bg-terracotta text-white text-sm font-bold">Roner: ${formatTemp(avgTemp)}</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F5] p-3 rounded-xl border border-[#E7E2DA]">
+            <label class="text-xs font-semibold text-stone-700">🎯 Pronto in tavola per le:</label>
+            <input type="time" value="${targetTimeStr}" onchange="updateTargetTime(this.value)" class="px-2.5 py-1 rounded-lg border border-[#E7E2DA] bg-white text-sm font-bold text-ink" />
+          </div>
+          <div class="space-y-2">${timelineHtml}</div>
+          <p class="text-xs text-sage font-medium">🏁 Alle <strong>${targetTimeStr}</strong> tutte le buste saranno pronte contemporaneamente per la finitura.</p>
+        `;
+      } else {
+        const sortedDesc = [...selected].sort((a, b) => b.temp - a.temp);
+        const stepsHtml = sortedDesc.map((r, i) => {
+          const isLast = i === sortedDesc.length - 1;
+          return `
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+              <div class="text-xs sm:text-sm text-stone-700">
+                <strong>Fase ${formatTemp(r.temp)}:</strong> cuoci <strong class="text-ink">${r.title}</strong> (${formatMinutes(r.durationMin)}).
+                ${!isLast ? ' A fine cottura estrai la busta sigillata (o tienila in vasca se scendi solo per mantenerla in caldo).' : ' Negli ultimi 15–20 min re-immergi le buste già cotte prima per rigenerarle in temperatura senza stracuocerle!'}
+              </div>
+            </li>`;
+        }).join('');
+
+        analysisEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">⚡ Strategia a Fasi (Scarto ${spread}°C)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600">Le temperature vanno da <strong>${formatTemp(minT)}</strong> a <strong>${formatTemp(maxT)}</strong>. Parti sempre dalla temperatura più alta e poi scendi:</p>
+          <ol class="space-y-2.5">${stepsHtml}</ol>
+          <div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <strong>🧊 Trucco rapido:</strong> tra una fase e l'altra togli un po' d'acqua calda dalla vasca 11L e aggiungi acqua fredda o ghiaccio finché il roner scende alla temperatura successiva.
+          </div>
+        `;
+      }
+    }
+
+    function renderTempExplorer() {
+      const target = parseFloat(document.getElementById('temp-explorer-slider').value);
+      document.getElementById('slider-temp-display').textContent = `${target.toFixed(1)}°C`;
+
+      const matches = getAllRecipes().filter(r => Math.abs(r.temp - target) <= 1.5);
+      const container = document.getElementById('temp-explorer-results');
+
+      if (matches.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-500 text-center py-6">Nessuna ricetta entro ±1.5°C da ${target.toFixed(1)}°C.</p>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(r => {
+        const meta = CAT_INFO[r.category] || CAT_INFO.altro;
+        const inVasca = vascaIds.includes(r.id);
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5]">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-ink truncate">${meta.emoji} ${r.title}</div>
+              <div class="text-[11px] text-stone-500">${formatTemp(r.temp)} · ${formatMinutes(r.durationMin)}</div>
+            </div>
+            <button onclick="toggleVasca('${r.id}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${inVasca ? 'bg-sage text-white' : 'bg-white border border-sage/40 text-sage hover:bg-sage hover:text-white'}">
+              ${inVasca ? '✓ Vasca' : '+ Vasca'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. TIMER MULTIPLI PERSISTENTI (CON TIMESTAMP) + WEB AUDIO API
+    // =========================================================================
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.16);
+          gain.gain.setValueAtTime(0.16, now + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.16);
+          osc.stop(now + i * 0.16 + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = soundEnabled ? '🔔 Audio ON' : '🔕 Audio OFF';
+    }
+
+    function createTimer(name, temp, totalSeconds) {
+      timers.unshift({
+        id: 't_' + Date.now(),
+        name,
+        temp,
+        totalSeconds,
+        remainingSeconds: totalSeconds,
+        endTime: Date.now() + totalSeconds * 1000,
+        running: true,
+        finished: false
+      });
+      saveState();
+      showToast(`⏱ Timer avviato: ${name}`);
+      if (currentTab === 'timer') renderTimers();
+    }
+
+    function startTimerFromRecipe(id) {
+      const r = getAllRecipes().find(item => item.id === id);
+      if (!r) return;
+      createTimer(r.title, r.temp, r.durationMin * 60);
+      switchTab('timer');
+    }
+
+    function handleAddCustomTimer(e) {
+      e.preventDefault();
+      const name = document.getElementById('timer-name').value.trim();
+      const temp = parseFloat(document.getElementById('timer-temp').value) || 60;
+      const h = parseInt(document.getElementById('timer-hours').value, 10) || 0;
+      const m = parseInt(document.getElementById('timer-mins').value, 10) || 0;
+      const sec = h * 3600 + m * 60;
+      if (sec <= 0) {
+        showToast('Imposta almeno 1 minuto');
+        return;
+      }
+      createTimer(name, temp, sec);
+      document.getElementById('timer-name').value = '';
+    }
+
+    function toggleTimerPause(id) {
+      const t = timers.find(item => item.id === id);
+      if (!t || t.finished) return;
+      if (t.running) {
+        t.remainingSeconds = Math.max(0, Math.ceil((t.endTime - Date.now()) / 1000));
+        t.running = false;
+        t.endTime = null;
+      } else {
+        t.running = true;
+        t.endTime = Date.now() + t.remainingSeconds * 1000;
+      }
+      saveState();
+      renderTimers();
+    }
+
+    function resetTimer(id) {
+      const t = timers.find(item => item.id === id);
+      if (!t) return;
+      t.remainingSeconds = t.totalSeconds;
+      t.running = false;
+      t.finished = false;
+      t.endTime = null;
+      saveState();
+      renderTimers();
+    }
+
+    function deleteTimer(id) {
+      timers = timers.filter(item => item.id !== id);
+      saveState();
+      renderTimers();
+    }
+
+    function formatCountdown(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function tickTimers() {
+      const now = Date.now();
+      let changed = false;
+      timers.forEach(t => {
+        if (t.running && !t.finished && t.endTime) {
+          const rem = Math.max(0, Math.ceil((t.endTime - now) / 1000));
+          if (rem !== t.remainingSeconds) {
+            t.remainingSeconds = rem;
+            changed = true;
+          }
+          if (rem <= 0) {
+            t.remainingSeconds = 0;
+            t.running = false;
+            t.finished = true;
+            t.endTime = null;
+            changed = true;
+            playChime();
+            showToast(`⏰ Cottura completata: ${t.name}!`);
+          }
+        }
+      });
+      if (changed) {
+        saveState();
+        if (currentTab === 'timer') renderTimers();
+      }
+    }
+
+    function renderTimers() {
+      const grid = document.getElementById('timers-grid');
+      if (timers.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-[#E7E2DA] p-10 text-center space-y-1.5">
+            <div class="text-3xl">⏱️</div>
+            <p class="font-semibold text-ink">Nessun timer attivo</p>
+            <p class="text-xs text-stone-500">Avvia un timer dal Ricettario o creane uno manuale qui sopra.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = timers.map(t => {
+        const pct = Math.min(100, Math.max(0, ((t.totalSeconds - t.remainingSeconds) / t.totalSeconds) * 100));
+        return `
+          <div class="bg-white rounded-2xl border ${t.finished ? 'border-sage ring-2 ring-sage/20' : 'border-[#E7E2DA]'} p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-ink leading-snug">${t.name}</h3>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E7E2DA] text-xs font-bold text-terracotta">${formatTemp(t.temp)}</span>
+              </div>
+              <button onclick="deleteTimer('${t.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-red-700 hover:bg-red-50">✕</button>
+            </div>
+            <div class="text-center py-1">
+              <div class="font-mono text-3xl sm:text-4xl font-bold tracking-tight ${t.finished ? 'text-sage' : 'text-ink'}">
+                ${t.finished ? 'PRONTO!' : formatCountdown(t.remainingSeconds)}
+              </div>
+              <div class="w-full h-2 bg-[#EFECE6] rounded-full overflow-hidden mt-3">
+                <div class="h-full transition-all duration-300 ${t.finished ? 'bg-sage' : 'bg-terracotta'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="toggleTimerPause('${t.id}')" ${t.finished ? 'disabled' : ''} class="flex-1 py-2 rounded-xl text-xs font-bold transition ${t.finished ? 'bg-stone-100 text-stone-400' : (t.running ? 'bg-amber-100 text-amber-900 hover:bg-amber-200' : 'bg-terracotta text-white hover:bg-terracottadark')}">
+                ${t.running ? '⏸ Pausa' : '▶ Riprendi'}
+              </button>
+              <button onclick="resetTimer('${t.id}')" class="px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-xs font-semibold text-stone-600 hover:bg-stone-50">↺ Reset</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. CREAZIONE / MODIFICA / ELIMINAZIONE RICETTE PERSONALIZZATE
+    // =========================================================================
+    function openRecipeFormModal(recipeToEdit = null) {
+      document.getElementById('form-modal-title').textContent = recipeToEdit ? 'Modifica Ricetta' : 'Nuova Ricetta CBT';
+      document.getElementById('edit-recipe-id').value = recipeToEdit ? recipeToEdit.id : '';
+      document.getElementById('f-title').value = recipeToEdit ? recipeToEdit.title : '';
+      document.getElementById('f-cat').value = recipeToEdit ? recipeToEdit.category : 'carne';
+      document.getElementById('f-temp').value = recipeToEdit ? recipeToEdit.temp : 58;
+      document.getElementById('f-hours').value = recipeToEdit ? Math.floor(recipeToEdit.durationMin / 60) : 1;
+      document.getElementById('f-mins').value = recipeToEdit ? (recipeToEdit.durationMin % 60) : 30;
+      document.getElementById('f-slots').value = recipeToEdit ? (recipeToEdit.slots || 1) : 1;
+      document.getElementById('f-seasoning').value = recipeToEdit ? (recipeToEdit.seasoning || '') : '';
+      document.getElementById('f-finish').value = recipeToEdit ? (recipeToEdit.finish || '') : 'Padella rovente 45s per lato';
+      document.getElementById('f-notes').value = recipeToEdit ? (recipeToEdit.notes || '') : '';
+
+      const m = document.getElementById('recipe-form-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function handleSaveCustomRecipe(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-recipe-id').value;
+      const title = document.getElementById('f-title').value.trim();
+      const category = document.getElementById('f-cat').value;
+      const temp = parseFloat(document.getElementById('f-temp').value);
+      const h = parseInt(document.getElementById('f-hours').value, 10) || 0;
+      const m = parseInt(document.getElementById('f-mins').value, 10) || 0;
+      const durationMin = Math.max(5, h * 60 + m);
+      const slots = parseInt(document.getElementById('f-slots').value, 10) || 1;
+      const seasoning = document.getElementById('f-seasoning').value.trim() || 'Sale, pepe ed erbe aromatiche.';
+      const finish = document.getElementById('f-finish').value.trim() || 'Padella rovente';
+      const notes = document.getElementById('f-notes').value.trim() || 'Ricetta personalizzata.';
+
+      if (editId) {
+        const idx = customRecipes.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          customRecipes[idx] = { ...customRecipes[idx], title, category, temp, durationMin, slots, seasoning, finish, notes };
+        }
+        showToast('Ricetta aggiornata!');
+      } else {
+        customRecipes.unshift({
+          id: 'usr_' + Date.now(),
+          category, title, temp, durationMin, portion: 'Porzione personalizzata', slots, seasoning, finish, notes
+        });
+        showToast(`Ricetta "${title}" salvata!`);
+      }
+
+      saveState();
+      closeModal('recipe-form-modal');
+      renderRecipes();
+    }
+
+    function deleteCustomRecipe(id) {
+      customRecipes = customRecipes.filter(r => r.id !== id);
+      favorites = favorites.filter(f => f !== id);
+      vascaIds = vascaIds.filter(v => v !== id);
+      saveState();
+      closeModal('recipe-modal');
+      renderRecipes();
+      showToast('Ricetta eliminata');
+    }
+
+    // =========================================================================
+    // 10. SINCRONIZZAZIONE & CONDIVISIONE (UTF-8 BASE64 + WHATSAPP + JSON)
+    // =========================================================================
+    function encodeBase64UTF8(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      bytes.forEach(b => binary += String.fromCharCode(b));
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeBase64UTF8(b64) {
+      let str = b64.replace(/-/g, '+').replace(/_/g, '/');
+      while (str.length % 4) str += '=';
+      const binary = atob(str);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function getBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('🔗 Link copiato negli appunti!');
+      } catch (e) {
+        showToast('Copia non riuscita, usa WhatsApp');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function shareRecipeWhatsApp(id) {
+      const r = getAllRecipes().find(item => item.id === id);
+      if (!r) return;
+      const isCustom = r.id.startsWith('usr_');
+      const link = isCustom
+        ? `${getBaseUrl()}#add=${encodeBase64UTF8(r)}`
+        : `${getBaseUrl()}#open=${r.id}`;
+
+      const msg = `🍽️ *${r.title}* (Roner CBT)\n🌡️ Temperatura: *${formatTemp(r.temp)}*\n⏱️ Tempo: *${formatMinutes(r.durationMin)}*\n🌿 Condimento: ${r.seasoning}\n🔥 Finitura: ${r.finish}\n\nApri nell'app: ${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openSyncModal() {
+      document.getElementById('sync-count-custom').textContent = customRecipes.length;
+      document.getElementById('sync-count-favs').textContent = favorites.length;
+      document.getElementById('sync-count-vasca').textContent = vascaIds.length;
+      const m = document.getElementById('sync-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function buildSyncLink() {
+      const includeVasca = document.getElementById('sync-include-vasca').checked;
+      const payload = {
+        c: customRecipes,
+        f: favorites,
+        v: includeVasca ? vascaIds : null
+      };
+      return `${getBaseUrl()}#sync=${encodeBase64UTF8(payload)}`;
+    }
+
+    function shareSyncWhatsApp() {
+      const link = buildSyncLink();
+      const msg = `📲 *Sincronizzazione Roner CBT*\nTi mando le mie ricette personalizzate (${customRecipes.length}) e i preferiti (${favorites.length}).\nApri questo link per importarli sul tuo telefono:\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function copySyncLink() {
+      copyTextSafe(buildSyncLink());
+    }
+
+    function exportJsonBackup() {
+      const data = { customRecipes, favorites, vascaIds, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `roner-cbt-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON scaricato');
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          showIncomingSyncModal({
+            c: parsed.customRecipes || [],
+            f: parsed.favorites || [],
+            v: parsed.vascaIds || null
+          });
+          closeModal('sync-modal');
+        } catch (err) {
+          showToast('File JSON non valido');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // Ricezione automatica da Hash URL (#sync=..., #add=..., #open=...)
+    function handleIncomingHash() {
+      const hash = window.location.hash;
+      if (!hash || hash.length < 3) return;
+
+      try {
+        if (hash.startsWith('#sync=')) {
+          const payload = decodeBase64UTF8(hash.slice(6));
+          showIncomingSyncModal(payload);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } else if (hash.startsWith('#add=')) {
+          const recipe = decodeBase64UTF8(hash.slice(5));
+          showIncomingSingleRecipeModal(recipe);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } else if (hash.startsWith('#open=')) {
+          const id = hash.slice(6);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          setTimeout(() => openRecipeModal(id), 150);
+        }
+      } catch (e) {
+        showToast('Link di sincronizzazione non valido o incompleto');
+      }
+    }
+
+    function showIncomingSyncModal(payload) {
+      const incCustom = Array.isArray(payload.c) ? payload.c : [];
+      const incFavs = Array.isArray(payload.f) ? payload.f : [];
+      const incVasca = Array.isArray(payload.v) ? payload.v : null;
+
+      document.getElementById('incoming-title').textContent = 'Sincronizzazione ricevuta';
+      document.getElementById('incoming-body').innerHTML = `
+        <p>Hai ricevuto i seguenti dati da un altro dispositivo:</p>
+        <ul class="space-y-1.5 bg-[#FAF8F5] p-3.5 rounded-xl border border-[#E7E2DA] text-xs sm:text-sm font-medium">
+          <li>📝 <strong>${incCustom.length}</strong> ricette personalizzate</li>
+          <li>★ <strong>${incFavs.length}</strong> preferiti</li>
+          ${incVasca !== null ? `<li>📦 <strong>${incVasca.length}</strong> piatti nella Vasca 11L</li>` : ''}
+        </ul>
+        <p class="text-xs text-stone-500">Scegli <strong>Unisci</strong> per aggiungere questi dati senza perdere quelli già salvati sul tuo telefono.</p>
+      `;
+
+      const actions = document.getElementById('incoming-actions');
+      actions.innerHTML = '';
+
+      const btnCancel = document.createElement('button');
+      btnCancel.className = 'px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-xs font-semibold text-stone-600';
+      btnCancel.textContent = 'Annulla';
+      btnCancel.onclick = () => closeModal('incoming-modal');
+
+      const btnReplace = document.createElement('button');
+      btnReplace.className = 'px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold';
+      btnReplace.textContent = 'Sostituisci tutto';
+      btnReplace.onclick = () => {
+        customRecipes = incCustom;
+        favorites = incFavs;
+        if (incVasca !== null) vascaIds = incVasca;
+        saveState();
+        renderRecipes();
+        closeModal('incoming-modal');
+        showToast('✅ Dati sostituiti con successo!');
+      };
+
+      const btnMerge = document.createElement('button');
+      btnMerge.className = 'px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold shadow-xs';
+      btnMerge.textContent = 'Unisci ai miei dati';
+      btnMerge.onclick = () => {
+        const existingIds = new Set(customRecipes.map(r => r.id));
+        incCustom.forEach(r => { if (!existingIds.has(r.id)) customRecipes.unshift(r); });
+        favorites = Array.from(new Set([...favorites, ...incFavs]));
+        if (incVasca !== null) vascaIds = Array.from(new Set([...vascaIds, ...incVasca]));
+        saveState();
+        renderRecipes();
+        closeModal('incoming-modal');
+        showToast('✅ Dati uniti con successo!');
+      };
+
+      actions.append(btnCancel, btnReplace, btnMerge);
+      const m = document.getElementById('incoming-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function showIncomingSingleRecipeModal(recipe) {
+      if (!recipe || !recipe.title) return;
+      document.getElementById('incoming-title').textContent = 'Ricetta ricevuta';
+      document.getElementById('incoming-body').innerHTML = `
+        <div class="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#E7E2DA] space-y-1.5">
+          <div class="font-serif text-lg font-bold text-ink">${recipe.title}</div>
+          <div class="text-xs font-bold text-terracotta">${formatTemp(recipe.temp)} · ${formatMinutes(recipe.durationMin)}</div>
+          <p class="text-xs text-stone-600">${recipe.seasoning || ''}</p>
+        </div>
+      `;
+      const actions = document.getElementById('incoming-actions');
+      actions.innerHTML = '';
+
+      const btnCancel = document.createElement('button');
+      btnCancel.className = 'px-3.5 py-2 rounded-xl border border-[#E7E2DA] text-xs font-semibold text-stone-600';
+      btnCancel.textContent = 'Ignora';
+      btnCancel.onclick = () => closeModal('incoming-modal');
+
+      const btnSave = document.createElement('button');
+      btnSave.className = 'px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-bold';
+      btnSave.textContent = 'Salva nel mio ricettario';
+      btnSave.onclick = () => {
+        const newRec = { ...recipe, id: 'usr_' + Date.now() };
+        customRecipes.unshift(newRec);
+        saveState();
+        renderRecipes();
+        closeModal('incoming-modal');
+        showToast(`✅ "${recipe.title}" salvata!`);
+      };
+
+      actions.append(btnCancel, btnSave);
+      const m = document.getElementById('incoming-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    // Backdrop click close
+    ['recipe-modal', 'recipe-form-modal', 'sync-modal', 'incoming-modal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // =========================================================================
+    // 11. AVVIO APP
+    // =========================================================================
+    window.onload = () => {
+      generateAppleTouchIconPNG();
+      setCategory('tutte');
+      switchTab('ricettario');
+      updateBadges();
+      tickTimers();
+      setInterval(tickTimers, 1000);
+      handleIncomingHash();
+      window.addEventListener('hashchange', handleIncomingHash);
+    };
+  </script>
+</body>
+</html>
